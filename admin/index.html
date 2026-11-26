@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Toolbox Admin</title>
+<script>try{var t=localStorage.getItem('tb-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="../assets/common.css">
+<style>
+main{position:relative;z-index:1}
+.wrap{max-width:880px;margin:0 auto;padding:clamp(28px,5vw,56px) clamp(16px,4vw,32px) 96px}
+.center{display:grid;place-items:start center;padding:clamp(28px,8vh,96px) clamp(16px,4vw,32px) 96px}
+.tag{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,3vw,28px);box-shadow:var(--shadow)}
+.panel+.panel{margin-top:20px}
+.panel.narrow{width:100%;max-width:420px}
+h1{margin:0;font-size:clamp(28px,3.4vw,38px);line-height:1.1;font-weight:700;letter-spacing:-.03em}
+h2{margin:0;font-size:20px;font-weight:650;letter-spacing:-.02em}
+.lead{margin:8px 0 0;font-size:16px;line-height:1.5;color:var(--fg2)}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px}
+.stack{display:flex;flex-direction:column;gap:16px;margin-top:20px}
+
+/* forms */
+.field{display:flex;flex-direction:column;gap:8px}
+.field label,.legend{font-size:14px;font-weight:600}
+.hint{font-size:13px;color:var(--fg2)}
+input[type=text],input[type=email],input[type=password],input[type=url],input[type=search],textarea{
+  width:100%;min-height:48px;padding:12px 14px;border:1px solid transparent;border-radius:14px;background:var(--field);color:var(--fg);font:inherit;font-size:16px;
+  box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .25s var(--ease),background-color .25s var(--ease)}
+textarea{min-height:92px;resize:vertical}
+input:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent),0 0 0 4px var(--ring)}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;font-size:16px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.msg{margin:0;padding:12px 14px;border-radius:14px;font-size:15px;line-height:1.4;background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
+.msg.err{color:var(--danger);box-shadow:inset 0 0 0 1.5px var(--danger)}
+.msg.ok{color:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok)}
+
+/* tabs */
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
+.seg button{min-height:40px;padding:0 20px;border:0;border-radius:999px;background:transparent;color:var(--fg2);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .3s var(--ease),color .3s var(--ease),box-shadow .3s var(--ease)}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.18),inset 0 0 0 1px var(--line)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+
+/* tool list */
+.list{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
+.row .ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:#fff;background:linear-gradient(145deg,#52B2FF,#007AFF 55%,#0A5FDB)}
+.row .t{min-width:0}
+.row .t b{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:16px;overflow-wrap:anywhere}
+.row .t small{display:block;margin-top:2px;font-size:13px;color:var(--fg2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.off .ic{background:var(--line2);opacity:.7}
+.badge{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--line);color:var(--fg2)}
+.acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.ib{display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--fg2);cursor:pointer;transition:background-color .25s var(--ease),color .25s var(--ease)}
+.ib:hover:not([disabled]){background:var(--line);color:var(--fg)}
+.ib[disabled]{opacity:.3;cursor:default}
+.ib.del.armed{background:var(--danger);color:#fff}
+.empty{margin:20px 0 0;padding:28px;border:1.5px dashed var(--line2);border-radius:18px;text-align:center;color:var(--fg2)}
+@media (max-width:560px){.row{grid-template-columns:auto minmax(0,1fr)}.acts{grid-column:1 / -1;justify-content:flex-start}}
+
+/* icon picker */
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;border:0;margin:0;padding:0}
+.picker label{position:relative;cursor:pointer}
+.picker input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.picker span{display:grid;place-items:center;height:52px;border-radius:14px;background:var(--field);color:var(--fg2);box-shadow:inset 0 0 0 1px var(--line);transition:transform .45s var(--spring),background-color .25s var(--ease),color .25s var(--ease)}
+.picker input:hover+span{transform:scale(1.06)}
+.picker input:checked+span{background:var(--btn);color:#fff;box-shadow:none}
+.picker input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+
+/* 2FA */
+.state{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;background:var(--line);color:var(--fg2)}
+.pill.on{background:var(--ok);color:#fff}
+[data-theme="dark"] .pill.on{color:#04210C}
+.enroll{display:flex;flex-wrap:wrap;gap:24px;margin-top:20px}
+.qr{flex:0 0 auto;width:200px;height:200px;padding:10px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.qr img{display:block;width:100%;height:100%}
+.enroll-side{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.secret{display:flex;align-items:center;gap:8px}
+.secret code{flex:1 1 auto;min-width:0;padding:12px 14px;border-radius:12px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line);font:600 15px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;overflow-wrap:anywhere;user-select:all}
+.code-row{display:flex;align-items:center;gap:14px}
+.code-row input{max-width:200px;font-size:24px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
+.timer{position:relative;flex:none;width:44px;height:44px}
+.timer svg{width:44px;height:44px;transform:rotate(-90deg)}
+.timer circle{fill:none;stroke-width:3}
+.timer .tr{stroke:var(--line)}
+.timer .fg{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:94.25;transition:stroke-dashoffset .25s linear}
+.timer span{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.step{margin:0;font-size:15px;line-height:1.5;color:var(--fg2)}
+.step b{color:var(--fg)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="bg" aria-hidden="true">
+    <div class="dots"></div>
+    <div class="blob" style="top:-160px;right:-120px;width:620px;height:620px;background:radial-gradient(circle,var(--blob1),transparent 66%)"></div>
+    <div class="blob" style="top:520px;left:-240px;width:640px;height:640px;background:radial-gradient(circle,var(--blob2),transparent 66%)"></div>
+  </div>
+
+  <header class="nav">
+    <div class="nav-in">
+      <a class="brand" href="./">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="solid" d="M4.5 4.5h5v5h-5z M14.5 4.5h5v5h-5z M4.5 14.5h5v5h-5z M14.5 14.5h5v5h-5z"></path></svg></span>
+        Toolbox <span class="tag">Admin</span>
+      </a>
+      <div class="nav-right">
+        <button class="navlink" type="button" id="signout" hidden>Sign out</button>
+        <button class="switch" type="button" aria-label="Dark mode" aria-pressed="false" data-theme-toggle>
+          <span class="track">
+            <svg class="ico" viewBox="0 0 24 24" style="left:9px" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4"></path></svg>
+            <svg class="ico" viewBox="0 0 24 24" style="right:9px" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+            <span class="knob"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- loading -->
+    <section id="v-boot" class="center"><p class="lead">Loading…</p></section>
+
+    <!-- sign in -->
+    <section id="v-login" class="center" hidden>
+      <form class="panel narrow" id="login-form" novalidate>
+        <h1>Sign in</h1>
+        <p class="lead">Admin access only.</p>
+        <div class="stack">
+          <div class="field"><label for="login-email">Email</label><input id="login-email" type="email" autocomplete="username" required></div>
+          <div class="field"><label for="login-pass">Password</label><input id="login-pass" type="password" autocomplete="current-password" required></div>
+          <p class="msg" id="login-msg" role="alert" hidden></p>
+          <button class="btn" type="submit" id="login-btn">Sign in</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2FA challenge -->
+    <section id="v-mfa" class="center" hidden>
+      <form class="panel narrow" id="mfa-form" novalidate>
+        <h1>Enter your code</h1>
+        <p class="lead">Open your authenticator app and type the 6-digit code for Toolbox.</p>
+        <div class="stack">
+          <div class="field"><label for="mfa-code">6-digit code</label><input id="mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div>
+          <p class="msg" id="mfa-msg" role="alert" hidden></p>
+          <button class="btn" type="submit" id="mfa-btn">Verify</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- signed in -->
+    <section id="v-app" class="wrap" hidden>
+      <div class="bar">
+        <h1>Dashboard</h1>
+        <div class="seg" role="tablist" aria-label="Admin sections">
+          <button type="button" role="tab" id="tab-tools" aria-selected="true" aria-controls="p-tools">Tools</button>
+          <button type="button" role="tab" id="tab-settings" aria-selected="false" aria-controls="p-settings">Settings</button>
+        </div>
+      </div>
+
+      <!-- tools -->
+      <div id="p-tools" role="tabpanel" aria-labelledby="tab-tools">
+        <div class="panel">
+          <div class="head">
+            <div><h2>Tools</h2><p class="lead">These cards appear on the landing page, in this order.</p></div>
+            <button class="btn" type="button" id="add-tool">Add a tool</button>
+          </div>
+          <p class="msg" id="tools-msg" role="status" hidden style="margin-top:16px"></p>
+          <ul class="list" id="tool-list"></ul>
+          <p class="empty" id="tool-empty" hidden>No tools yet. Add your first one.</p>
+        </div>
+
+        <form class="panel" id="tool-form" hidden novalidate>
+          <h2 id="form-title">Add a tool</h2>
+          <div class="stack">
+            <div class="field"><label for="f-name">Name</label><input id="f-name" type="text" maxlength="80" required></div>
+            <div class="field"><label for="f-desc">Short description</label><textarea id="f-desc" maxlength="300"></textarea><span class="hint">One or two lines. Up to 300 characters.</span></div>
+            <div class="field"><label for="f-url">Link</label><input id="f-url" type="text" inputmode="url" placeholder="https://… or /my-tool/" required><span class="hint">Opens when someone presses “Open tool”.</span></div>
+            <fieldset class="picker" id="f-icons" aria-label="Icon"></fieldset>
+            <label class="check"><input type="checkbox" id="f-pub" checked> Show on the landing page</label>
+            <p class="msg" id="form-msg" role="alert" hidden></p>
+            <div class="actions">
+              <button class="btn" type="submit" id="form-save">Save tool</button>
+              <button class="btn btn-quiet" type="button" id="form-cancel">Cancel</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- settings -->
+      <div id="p-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+        <div class="panel">
+          <h2>Account</h2>
+          <p class="lead">Signed in as <b id="acct-email"></b></p>
+        </div>
+
+        <form class="panel" id="pw-form" novalidate>
+          <h2>Change password</h2>
+          <div class="stack">
+            <div class="field"><label for="pw-cur">Current password</label><input id="pw-cur" type="password" autocomplete="current-password" required></div>
+            <div class="field"><label for="pw-new">New password</label><input id="pw-new" type="password" autocomplete="new-password" minlength="8" required><span class="hint">At least 8 characters.</span></div>
+            <div class="field"><label for="pw-new2">Repeat new password</label><input id="pw-new2" type="password" autocomplete="new-password" required></div>
+            <p class="msg" id="pw-msg" role="alert" hidden></p>
+            <div class="actions"><button class="btn" type="submit" id="pw-btn">Update password</button></div>
+          </div>
+        </form>
+
+        <div class="panel" id="mfa-panel">
+          <div class="head">
+            <div><h2>Two-factor authentication</h2><p class="lead">Use an authenticator app. A new 6-digit code appears every 30 seconds.</p></div>
+            <span class="pill" id="mfa-pill">Off</span>
+          </div>
+          <p class="msg" id="mfa-panel-msg" role="status" hidden style="margin-top:16px"></p>
+
+          <div id="mfa-loading" style="margin-top:16px"><p class="lead">Checking…</p></div>
+
+          <div id="mfa-off" hidden style="margin-top:20px">
+            <button class="btn" type="button" id="mfa-start">Set up authenticator</button>
+          </div>
+
+          <div id="mfa-on" hidden style="margin-top:20px">
+            <p class="step">Sign-in now asks for a code from your authenticator app.</p>
+            <div class="actions" style="margin-top:16px"><button class="btn btn-danger" type="button" id="mfa-remove">Turn off 2FA</button></div>
+          </div>
+
+          <div id="mfa-enroll" hidden>
+            <div class="enroll">
+              <div class="qr"><img id="qr-img" alt="QR code to add Toolbox to your authenticator app" width="180" height="180"></div>
+              <div class="enroll-side">
+                <p class="step"><b>1. Scan the QR code</b> with Google Authenticator, Microsoft Authenticator, Authy or 1Password.</p>
+                <div>
+                  <p class="step" style="margin-bottom:8px"><b>Can’t scan?</b> Enter this key in the app instead.</p>
+                  <div class="secret"><code id="secret-key"></code><button class="ib" type="button" id="copy-secret" aria-label="Copy secret key"></button></div>
+                  <p class="hint" id="copy-note" role="status" style="margin:6px 0 0"></p>
+                </div>
+              </div>
+            </div>
+            <form id="verify-form" class="stack" novalidate>
+              <p class="step"><b>2. Enter the 6-digit code</b> your app shows to finish setup.</p>
+              <div class="code-row">
+                <input id="verify-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" aria-label="6-digit code" placeholder="000000">
+                <div class="timer" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="tr" cx="18" cy="18" r="15"></circle><circle class="fg" id="timer-ring" cx="18" cy="18" r="15"></circle></svg><span id="timer-num">30</span></div>
+              </div>
+              <p class="msg" id="verify-msg" role="alert" hidden></p>
+              <div class="actions">
+                <button class="btn" type="submit" id="verify-btn">Verify and turn on</button>
+                <button class="btn btn-quiet" type="button" id="mfa-cancel">Cancel</button>
+              </div>
+              <p class="hint">Keep the secret key somewhere safe. If you lose your phone, you can remove 2FA from the user’s page in the Supabase dashboard.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/config.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+
+  var sb = TB.client({ auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  var views = { boot: $('#v-boot'), login: $('#v-login'), mfa: $('#v-mfa'), app: $('#v-app') };
+
+  function show(name) {
+    Object.keys(views).forEach(function (k) { views[k].hidden = k !== name; });
+    $('#signout').hidden = name === 'login' || name === 'boot';
+  }
+  function say(node, text, kind) {
+    node.textContent = text || '';
+    node.className = 'msg' + (kind ? ' ' + kind : '');
+    node.hidden = !text;
+  }
+  function busy(btn, fn) {
+    btn.disabled = true;
+    return Promise.resolve().then(fn).then(function (r) { btn.disabled = false; return r; }, function (e) { btn.disabled = false; throw e; });
+  }
+  function digits(input) { input.addEventListener('input', function () { input.value = input.value.replace(/\D/g, '').slice(0, 6); }); }
+  function put(node, svg) { node.replaceChildren(svg); }
+
+  if (!sb) {
+    show('login');
+    say($('#login-msg'), 'Could not load the Supabase library. Check your connection and reload.', 'err');
+    $('#login-btn').disabled = true;
+    return;
+  }
+
+  // ---------- routing ----------
+  async function route() {
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { show('login'); return; }
+    if (!s.user || !s.user.app_metadata || s.user.app_metadata.role !== 'admin') {
+      await sb.auth.signOut();
+      show('login');
+      say($('#login-msg'), 'This account is not marked as admin yet. Run step 3 in supabase-setup.sql, then sign in again.', 'err');
+      return;
+    }
+    var aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data;
+    if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') {
+      show('mfa'); $('#mfa-code').value = ''; $('#mfa-code').focus(); return;
+    }
+    $('#acct-email').textContent = s.user.email;
+    show('app');
+    loadTools();
+    refreshMfa();
+  }
+  sb.auth.onAuthStateChange(function (event) { if (event === 'SIGNED_OUT') show('login'); });
+
+  // ---------- sign in ----------
+  $('#login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = $('#login-email').value.trim(), pass = $('#login-pass').value;
+    if (!email || !pass) { say($('#login-msg'), 'Enter your email and password.', 'err'); return; }
+    say($('#login-msg'), '');
+    busy($('#login-btn'), async function () {
+      var r = await sb.auth.signInWithPassword({ email: email, password: pass });
+      if (r.error) { say($('#login-msg'), r.error.message, 'err'); return; }
+      $('#login-pass').value = '';
+      await route();
+    });
+  });
+
+  // ---------- 2FA challenge ----------
+  digits($('#mfa-code'));
+  $('#mfa-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = $('#mfa-code').value;
+    if (code.length !== 6) { say($('#mfa-msg'), 'Enter the 6-digit code.', 'err'); return; }
+    say($('#mfa-msg'), '');
+    busy($('#mfa-btn'), async function () {
+      var f = (await sb.auth.mfa.listFactors()).data;
+      var factor = f && f.totp && f.totp[0];
+      if (!factor) { say($('#mfa-msg'), 'No authenticator found for this account.', 'err'); return; }
+      var r = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code: code });
+      if (r.error) { say($('#mfa-msg'), 'That code did not work. Check the code and try again.', 'err'); $('#mfa-code').select(); return; }
+      await route();
+    });
+  });
+
+  $('#signout').addEventListener('click', async function () { await sb.auth.signOut(); show('login'); });
+
+  // ---------- tabs ----------
+  function tab(name) {
+    ['tools', 'settings'].forEach(function (n) {
+      $('#tab-' + n).setAttribute('aria-selected', n === name ? 'true' : 'false');
+      $('#p-' + n).hidden = n !== name;
+    });
+    if (name !== 'settings') stopTimer();
+    else if (!$('#mfa-enroll').hidden) startTimer();
+  }
+  $('#tab-tools').addEventListener('click', function () { tab('tools'); });
+  $('#tab-settings').addEventListener('click', function () { tab('settings'); });
+
+  // ---------- tools ----------
+  var tools = [], editingId = null;
+  var toolsMsg = $('#tools-msg');
+
+  var picker = $('#f-icons');
+  Object.keys(TB.ICONS).forEach(function (k, i) {
+    var l = document.createElement('label');
+    var inp = document.createElement('input');
+    inp.type = 'radio'; inp.name = 'icon'; inp.value = k; if (i === 0) inp.checked = true;
+    inp.setAttribute('aria-label', k);
+    var sp = document.createElement('span');
+    sp.appendChild(TB.icon(k, 24));
+    l.appendChild(inp); l.appendChild(sp);
+    picker.appendChild(l);
+  });
+  function pickIcon(k) {
+    var r = picker.querySelector('input[value="' + k + '"]') || picker.querySelector('input');
+    r.checked = true;
+  }
+
+  async function loadTools() {
+    var r = await sb.from('tools').select('*').order('sort_order').order('created_at');
+    if (r.error) { say(toolsMsg, r.error.message, 'err'); return; }
+    say(toolsMsg, '');
+    tools = r.data || [];
+    renderTools();
+  }
+
+  function iconBtn(name, label, onClick, extra) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'ib' + (extra ? ' ' + extra : '');
+    b.setAttribute('aria-label', label); b.title = label;
+    b.appendChild(TB.icon(name, 20));
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function renderTools() {
+    var list = $('#tool-list');
+    list.replaceChildren();
+    $('#tool-empty').hidden = tools.length > 0;
+    tools.forEach(function (t, i) {
+      var li = document.createElement('li');
+      li.className = 'row' + (t.published ? '' : ' off');
+      var ic = document.createElement('div'); ic.className = 'ic'; ic.appendChild(TB.icon(t.icon, 22));
+      var txt = document.createElement('div'); txt.className = 't';
+      var b = document.createElement('b'); b.appendChild(document.createTextNode(t.name));
+      if (!t.published) { var bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = 'Hidden'; b.appendChild(bd); }
+      var sm = document.createElement('small'); sm.textContent = t.url;
+      txt.appendChild(b); txt.appendChild(sm);
+      var acts = document.createElement('div'); acts.className = 'acts';
+      var up = iconBtn('up', 'Move ' + t.name + ' up', function () { move(i, -1); }); up.disabled = i === 0;
+      var dn = iconBtn('down', 'Move ' + t.name + ' down', function () { move(i, 1); }); dn.disabled = i === tools.length - 1;
+      var ed = iconBtn('edit', 'Edit ' + t.name, function () { openForm(t); });
+      var del = iconBtn('trash', 'Delete ' + t.name, function () {
+        if (!del.classList.contains('armed')) {
+          del.classList.add('armed'); del.setAttribute('aria-label', 'Confirm delete ' + t.name);
+          setTimeout(function () { del.classList.remove('armed'); del.setAttribute('aria-label', 'Delete ' + t.name); }, 3000);
+          return;
+        }
+        remove(t);
+      }, 'del');
+      acts.appendChild(up); acts.appendChild(dn); acts.appendChild(ed); acts.appendChild(del);
+      li.appendChild(ic); li.appendChild(txt); li.appendChild(acts);
+      list.appendChild(li);
+    });
+  }
+
+  async function move(i, dir) {
+    var j = i + dir;
+    if (j < 0 || j >= tools.length) return;
+    var arr = tools.slice(); var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    var ups = [];
+    arr.forEach(function (t, k) { if (t.sort_order !== (k + 1) * 10) ups.push(sb.from('tools').update({ sort_order: (k + 1) * 10 }).eq('id', t.id)); });
+    var res = await Promise.all(ups);
+    var bad = res.filter(function (r) { return r.error; })[0];
+    if (bad) say(toolsMsg, bad.error.message, 'err');
+    await loadTools();
+  }
+
+  async function remove(t) {
+    var r = await sb.from('tools').delete().eq('id', t.id);
+    if (r.error) { say(toolsMsg, r.error.message, 'err'); return; }
+    say(toolsMsg, 'Deleted “' + t.name + '”.', 'ok');
+    await loadTools();
+  }
+
+  var form = $('#tool-form');
+  function openForm(t) {
+    editingId = t ? t.id : null;
+    $('#form-title').textContent = t ? 'Edit tool' : 'Add a tool';
+    $('#f-name').value = t ? t.name : '';
+    $('#f-desc').value = t ? t.description : '';
+    $('#f-url').value = t ? t.url : '';
+    $('#f-pub').checked = t ? t.published : true;
+    pickIcon(t ? t.icon : 'bolt');
+    say($('#form-msg'), '');
+    form.hidden = false;
+    form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    $('#f-name').focus({ preventScroll: true });
+  }
+  $('#add-tool').addEventListener('click', function () { openForm(null); });
+  $('#form-cancel').addEventListener('click', function () { form.hidden = true; });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('#f-name').value.trim(), url = $('#f-url').value.trim();
+    var msg = $('#form-msg');
+    if (!name) { say(msg, 'Give the tool a name.', 'err'); return; }
+    if (!url || !TB.safeUrl(url)) { say(msg, 'Enter a link that starts with https:// or a path like /my-tool/.', 'err'); return; }
+    var row = {
+      name: name, description: $('#f-desc').value.trim(), url: url,
+      icon: (picker.querySelector('input:checked') || {}).value || 'bolt', published: $('#f-pub').checked
+    };
+    say(msg, '');
+    busy($('#form-save'), async function () {
+      var r;
+      if (editingId) r = await sb.from('tools').update(row).eq('id', editingId);
+      else {
+        row.sort_order = tools.reduce(function (m, t) { return Math.max(m, t.sort_order); }, 0) + 10;
+        r = await sb.from('tools').insert(row);
+      }
+      if (r.error) { say(msg, r.error.message, 'err'); return; }
+      form.hidden = true;
+      say(toolsMsg, 'Saved “' + name + '”.', 'ok');
+      await loadTools();
+    });
+  });
+
+  // ---------- change password ----------
+  $('#pw-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var cur = $('#pw-cur').value, nw = $('#pw-new').value, nw2 = $('#pw-new2').value, msg = $('#pw-msg');
+    if (!cur) { say(msg, 'Enter your current password.', 'err'); return; }
+    if (nw.length < 8) { say(msg, 'The new password needs at least 8 characters.', 'err'); return; }
+    if (nw !== nw2) { say(msg, 'The new passwords do not match.', 'err'); return; }
+    if (nw === cur) { say(msg, 'Choose a password different from the current one.', 'err'); return; }
+    say(msg, '');
+    busy($('#pw-btn'), async function () {
+      var email = (await sb.auth.getSession()).data.session.user.email;
+      // Check the current password on a throwaway client so this session keeps its 2FA level.
+      var tmp = TB.client({ auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'tb-verify' } });
+      var chk = await tmp.auth.signInWithPassword({ email: email, password: cur });
+      if (chk.error) { say(msg, 'The current password is wrong.', 'err'); return; }
+      var r = await sb.auth.updateUser({ password: nw });
+      if (r.error) { say(msg, r.error.message, 'err'); return; }
+      $('#pw-form').reset();
+      say(msg, 'Password updated. Use the new password next time you sign in.', 'ok');
+    });
+  });
+
+  // ---------- 2FA setup ----------
+  var panelMsg = $('#mfa-panel-msg'), pending = null, timerId = null;
+  digits($('#verify-code'));
+
+  function mfaState(s) {
+    ['loading', 'off', 'on', 'enroll'].forEach(function (k) { $('#mfa-' + k).hidden = k !== s; });
+    var on = s === 'on';
+    $('#mfa-pill').textContent = on ? 'On' : 'Off';
+    $('#mfa-pill').className = 'pill' + (on ? ' on' : '');
+    if (s === 'enroll') startTimer(); else stopTimer();
+  }
+
+  async function refreshMfa() {
+    mfaState('loading');
+    var r = await sb.auth.mfa.listFactors();
+    if (r.error) { mfaState('off'); say(panelMsg, r.error.message, 'err'); return; }
+    var f = r.data && r.data.totp && r.data.totp[0];
+    pending = null;
+    mfaState(f ? 'on' : 'off');
+    $('#mfa-remove').dataset.factor = f ? f.id : '';
+  }
+
+  $('#mfa-start').addEventListener('click', function () {
+    say(panelMsg, '');
+    busy($('#mfa-start'), async function () {
+      var all = (await sb.auth.mfa.listFactors()).data;
+      var stale = (all && all.all || []).filter(function (x) { return x.factor_type === 'totp' && x.status === 'unverified'; });
+      for (var i = 0; i < stale.length; i++) await sb.auth.mfa.unenroll({ factorId: stale[i].id });
+      var r = await sb.auth.mfa.enroll({ factorType: 'totp', issuer: 'Toolbox', friendlyName: 'Toolbox ' + Date.now() });
+      if (r.error) { say(panelMsg, r.error.message, 'err'); return; }
+      pending = r.data.id;
+      $('#qr-img').src = r.data.totp.qr_code;
+      $('#secret-key').textContent = r.data.totp.secret;
+      $('#verify-code').value = ''; say($('#verify-msg'), ''); $('#copy-note').textContent = '';
+      mfaState('enroll');
+      $('#verify-code').focus();
+    });
+  });
+
+  $('#verify-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = $('#verify-code').value, msg = $('#verify-msg');
+    if (code.length !== 6) { say(msg, 'Enter the 6-digit code from your app.', 'err'); return; }
+    say(msg, '');
+    busy($('#verify-btn'), async function () {
+      var r = await sb.auth.mfa.challengeAndVerify({ factorId: pending, code: code });
+      if (r.error) { say(msg, 'That code did not work. Wait for the next code and try again.', 'err'); $('#verify-code').select(); return; }
+      await refreshMfa();
+      say(panelMsg, 'Two-factor authentication is on.', 'ok');
+    });
+  });
+
+  $('#mfa-cancel').addEventListener('click', async function () {
+    if (pending) await sb.auth.mfa.unenroll({ factorId: pending });
+    pending = null;
+    await refreshMfa();
+  });
+
+  var rm = $('#mfa-remove'), rmTimer = null;
+  rm.addEventListener('click', function () {
+    if (!rm.classList.contains('armed')) {
+      rm.classList.add('armed'); rm.textContent = 'Press again to turn off';
+      rmTimer = setTimeout(function () { rm.classList.remove('armed'); rm.textContent = 'Turn off 2FA'; }, 4000);
+      return;
+    }
+    clearTimeout(rmTimer);
+    rm.classList.remove('armed'); rm.textContent = 'Turn off 2FA';
+    busy(rm, async function () {
+      var r = await sb.auth.mfa.unenroll({ factorId: rm.dataset.factor });
+      if (r.error) { say(panelMsg, r.error.message, 'err'); return; }
+      await refreshMfa();
+      say(panelMsg, 'Two-factor authentication is off.', 'ok');
+    });
+  });
+
+  var copyBtn = $('#copy-secret');
+  copyBtn.appendChild(TB.icon('copy', 20));
+  copyBtn.addEventListener('click', function () {
+    var text = $('#secret-key').textContent, note = $('#copy-note');
+    var done = function () { note.textContent = 'Copied.'; };
+    var fallback = function () {
+      var rng = document.createRange(); rng.selectNodeContents($('#secret-key'));
+      var sel = getSelection(); sel.removeAllRanges(); sel.addRange(rng);
+      note.textContent = 'Press Ctrl+C or Cmd+C to copy.';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  // 30-second countdown that matches the app's code cycle
+  function tick() {
+    var left = 30 - Math.floor((Date.now() % 30000) / 1000);
+    $('#timer-num').textContent = left;
+    $('#timer-ring').style.strokeDashoffset = String(94.25 * (1 - left / 30));
+  }
+  function startTimer() { stopTimer(); tick(); timerId = setInterval(tick, 250); }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+
+  route();
+})();
+</script>
+</body>
+</html>
