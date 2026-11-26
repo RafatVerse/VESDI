@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -6,7 +7,133 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Toolbox Admin</title>
 <script>try{var t=localStorage.getItem('tb-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<link rel="stylesheet" href="../assets/common.css">
+<style>
+/* Toolbox shared styles: iOS blue, light + dark, background graphics, nav, buttons */
+@property --bg{syntax:"<color>";inherits:true;initial-value:#F2F2F7}
+@property --surface{syntax:"<color>";inherits:true;initial-value:#FFFFFF}
+@property --fg{syntax:"<color>";inherits:true;initial-value:#1C1C1E}
+@property --fg2{syntax:"<color>";inherits:true;initial-value:#5C5C61}
+@property --line{syntax:"<color>";inherits:true;initial-value:rgba(60,60,67,.14)}
+
+:root{
+  --ease:cubic-bezier(.22,1,.36,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --bg:#F2F2F7;--surface:#FFFFFF;--fg:#1C1C1E;--fg2:#5C5C61;
+  --line:rgba(60,60,67,.14);--line2:rgba(60,60,67,.3);
+  --accent:#007AFF;--accent-text:#0062CC;--btn:#0A6CE0;--btn-hover:#0857B8;
+  --grad-a:#0A5CD6;--grad-b:#1F7FF5;
+  --glass:rgba(242,242,247,.74);--glass2:rgba(255,255,255,.7);
+  --dot:rgba(10,90,220,.2);--blob1:rgba(0,122,255,.22);--blob2:rgba(90,200,250,.3);--ring:rgba(0,122,255,.24);
+  --track:#D3E2F8;--sheen:rgba(0,122,255,.12);--edge:rgba(0,122,255,.45);
+  --field:#F2F2F7;--danger:#C9202F;--ok:#1B7A33;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 10px 28px -8px rgba(16,24,40,.1);
+  --shadow-hover:0 2px 6px rgba(0,60,160,.08),0 30px 60px -16px rgba(0,100,240,.38);
+  color-scheme:light;
+  transition:--bg .55s var(--ease),--surface .55s var(--ease),--fg .55s var(--ease),--fg2 .55s var(--ease),--line .55s var(--ease);
+}
+@supports (transition-timing-function:linear(0,1)){
+  :root{--spring:linear(0,.18 4%,.55 10%,.88 18%,1.03 27%,1.06 33%,1.03 41%,.995 52%,1.004 68%,1)}
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#050608;--surface:#1C1C1E;--fg:#F2F2F7;--fg2:#A6A6AE;
+    --line:rgba(235,235,245,.14);--line2:rgba(235,235,245,.3);
+    --accent:#0A84FF;--accent-text:#64B0FF;
+    --grad-a:#64B0FF;--grad-b:#0A84FF;
+    --glass:rgba(5,6,8,.7);--glass2:rgba(44,44,46,.62);
+    --dot:rgba(120,170,255,.22);--blob1:rgba(10,132,255,.3);--blob2:rgba(64,200,255,.16);--ring:rgba(10,132,255,.32);
+    --track:#1E3A66;--sheen:rgba(10,132,255,.18);--edge:rgba(10,132,255,.7);
+    --field:#2C2C2E;--danger:#FF7A72;--ok:#32D74B;
+    --shadow:0 0 0 1px rgba(255,255,255,.02) inset,0 14px 34px -10px rgba(0,0,0,.7);
+    --shadow-hover:0 2px 8px rgba(0,0,0,.5),0 30px 64px -16px rgba(10,132,255,.5);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#050608;--surface:#1C1C1E;--fg:#F2F2F7;--fg2:#A6A6AE;
+  --line:rgba(235,235,245,.14);--line2:rgba(235,235,245,.3);
+  --accent:#0A84FF;--accent-text:#64B0FF;
+  --grad-a:#64B0FF;--grad-b:#0A84FF;
+  --glass:rgba(5,6,8,.7);--glass2:rgba(44,44,46,.62);
+  --dot:rgba(120,170,255,.22);--blob1:rgba(10,132,255,.3);--blob2:rgba(64,200,255,.16);--ring:rgba(10,132,255,.32);
+  --track:#1E3A66;--sheen:rgba(10,132,255,.18);--edge:rgba(10,132,255,.7);
+  --field:#2C2C2E;--danger:#FF7A72;--ok:#32D74B;
+  --shadow:0 0 0 1px rgba(255,255,255,.02) inset,0 14px 34px -10px rgba(0,0,0,.7);
+  --shadow-hover:0 2px 8px rgba(0,0,0,.5),0 30px 64px -16px rgba(10,132,255,.5);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);line-height:1.4;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.ico{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.solid{fill:#fff;stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
+
+.page{position:relative;overflow:clip;min-height:100vh}
+
+/* ---------- background graphics ---------- */
+.bg{position:absolute;inset:0;z-index:0;overflow:clip;pointer-events:none}
+.dots{position:absolute;left:0;right:0;top:0;height:980px;
+  background-image:radial-gradient(var(--dot) 1.2px,transparent 1.5px);background-size:28px 28px;
+  -webkit-mask-image:radial-gradient(ellipse 85% 75% at 50% 0%,#000 15%,transparent 75%);
+  mask-image:radial-gradient(ellipse 85% 75% at 50% 0%,#000 15%,transparent 75%)}
+.blob{position:absolute;border-radius:50%}
+.ring{position:absolute;top:70px;right:-190px;width:760px;height:760px;animation:spin 140s linear infinite}
+.ring circle{fill:none;stroke:var(--ring);stroke-width:1.2}
+.ring .dash{stroke-dasharray:3 11}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:30;background:var(--glass);border-bottom:1px solid var(--line);
+  -webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1160px;margin:0 auto;padding:10px clamp(16px,4vw,56px)}
+.nav-right{display:flex;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-size:19px;font-weight:700;letter-spacing:-.02em}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(145deg,#52B2FF,#007AFF 55%,#0A5FDB);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 14px -4px rgba(0,122,255,.55)}
+.navlink{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:none;
+  color:var(--fg);font:inherit;font-size:15px;font-weight:500;text-decoration:none;cursor:pointer;
+  transition:background-color .3s var(--ease)}
+.navlink:hover{background:var(--line)}
+.progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%}
+@keyframes grow{to{transform:scaleX(1)}}
+@supports (animation-timeline:scroll()){.progress{animation:grow linear both;animation-timeline:scroll(root)}}
+
+/* ---------- theme switch ---------- */
+.switch{display:block;padding:5px 0;border:0;background:none;cursor:pointer;border-radius:999px}
+.track{position:relative;display:block;width:60px;height:34px;border-radius:999px;border:1px solid var(--line);background:var(--track);transition:background-color .45s var(--ease)}
+.track svg{position:absolute;top:9px;width:16px;height:16px;color:var(--fg2)}
+.knob{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.28);transition:transform .6s var(--spring),width .3s var(--ease)}
+.switch[aria-pressed="true"] .knob{transform:translateX(26px)}
+.switch:active .knob{width:30px}
+.switch[aria-pressed="true"]:active .knob{transform:translateX(22px)}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:999px;
+  background:var(--btn);color:#fff;font:inherit;font-size:15px;font-weight:600;letter-spacing:-.005em;text-decoration:none;cursor:pointer;
+  transition:transform .5s var(--spring),background-color .3s var(--ease),box-shadow .4s var(--ease),opacity .3s}
+.btn:hover{background:var(--btn-hover);transform:scale(1.04);box-shadow:0 10px 22px -8px rgba(0,100,240,.7)}
+.btn:active{transform:scale(.96)}
+.btn[disabled]{opacity:.55;cursor:default;transform:none;box-shadow:none}
+.btn-quiet{background:var(--field);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.btn-quiet:hover{background:var(--line);box-shadow:inset 0 0 0 1px var(--line);transform:scale(1.03)}
+.btn-danger{background:transparent;color:var(--danger);box-shadow:inset 0 0 0 1.5px currentColor}
+.btn-danger:hover{background:var(--danger);color:#fff;box-shadow:none}
+.btn-danger.armed{background:var(--danger);color:#fff;box-shadow:none}
+.arrow{transition:transform .5s var(--spring)}
+.btn:hover .arrow{transform:translateX(4px)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+}
+</style>
 <style>
 main{position:relative;z-index:1}
 .wrap{max-width:880px;margin:0 auto;padding:clamp(28px,5vw,56px) clamp(16px,4vw,32px) 96px}
@@ -104,7 +231,7 @@ input:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)
 
   <header class="nav">
     <div class="nav-in">
-      <a class="brand" href="./">
+      <a class="brand" href="../">
         <span class="brand-mark"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="solid" d="M4.5 4.5h5v5h-5z M14.5 4.5h5v5h-5z M4.5 14.5h5v5h-5z M14.5 14.5h5v5h-5z"></path></svg></span>
         Toolbox <span class="tag">Admin</span>
       </a>
@@ -260,14 +387,132 @@ input:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../assets/config.js"></script>
-<script src="../assets/common.js"></script>
+<script>
+// Supabase connection. The publishable key is safe to keep in the browser.
+// Never put a secret / service_role key in this file.
+window.TOOLBOX_CONFIG = {
+  SUPABASE_URL: 'https://ykvfulagrwchxnvaujun.supabase.co',
+  SUPABASE_KEY: 'sb_publishable__FU1tTRQOO8LFA1f2ndbAA_ZQVRg9oa'
+};
+</script>
+<script>
+/* Toolbox shared helpers: icons, theme toggle, Supabase client, safe URLs */
+(function () {
+  'use strict';
+  var cfg = window.TOOLBOX_CONFIG || {};
+  var NS = 'http://www.w3.org/2000/svg';
+
+  // Icons a tool can use. The admin page shows these in the icon picker.
+  // To add one, add a 24x24 stroke path here.
+  var ICONS = {
+    bolt: 'M13 2 4 14h7l-1 8 9-12h-7l1-8z',
+    layers: 'M12 3 3 7.5l9 4.5 9-4.5L12 3z M3 12l9 4.5 9-4.5 M3 16.5l9 4.5 9-4.5',
+    pen: 'M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z M14 7l3 3',
+    image: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z M4 16l5-5 4 4 2-2 5 5 M9 8.5h.01',
+    file: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z M14 3v5h5 M9 13h6 M9 17h6',
+    code: 'M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16',
+    calculator: 'M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M8 7h8 M8 12h.01 M12 12h.01 M16 12h.01 M8 16h.01 M12 16h.01 M16 16h.01',
+    chart: 'M4 20V4 M4 20h16 M8 16v-5 M12 16V8 M16 16v-3',
+    globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z',
+    mail: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M3 7l9 6 9-6',
+    lock: 'M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z M8 11V8a4 4 0 0 1 8 0v3',
+    search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M20 20l-4-4',
+    clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7v5l3 2',
+    music: 'M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+    video: 'M3 6h12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z M16 10l6-3v10l-6-3',
+    wand: 'M5 19L17 7 M15 5l4 4 M6 4v3 M4.5 5.5h3 M19 14v3 M17.5 15.5h3',
+    box: 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z M4 7.5l8 4.5 8-4.5 M12 12v9',
+    link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+    qr: 'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h2v2h-2z M18 14h2v6h-4 M14 18h.01',
+    type: 'M5 6V4h14v2 M12 4v16 M9 20h6'
+  };
+
+  // Icons used by the interface itself.
+  var UI = {
+    plus: 'M12 5v14 M5 12h14',
+    up: 'M12 19V5 M6 11l6-6 6 6',
+    down: 'M12 5v14 M6 13l6 6 6-6',
+    right: 'M5 12h14 M13 6l6 6-6 6',
+    trash: 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6',
+    copy: 'M9 9h10v11H9z M5 15V4h10',
+    logout: 'M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4 M16 8l4 4-4 4 M20 12H9',
+    shield: 'M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z M9 12l2 2 4-4',
+    key: 'M14 10a4 4 0 1 0-3.5 4L11 15h2v2h2v2h3v-3l-5.5-5.5',
+    edit: 'M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z M14 7l3 3'
+  };
+
+  function icon(name, size) {
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', size || 24);
+    svg.setAttribute('height', size || 24);
+    svg.setAttribute('class', 'ico');
+    svg.setAttribute('aria-hidden', 'true');
+    var p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', ICONS[name] || UI[name] || ICONS.bolt);
+    svg.appendChild(p);
+    return svg;
+  }
+
+  // Returns a URL object for http(s) links and relative paths, otherwise null.
+  function safeUrl(u) {
+    try {
+      var x = new URL(String(u).trim(), location.href);
+      if (x.protocol === 'http:' || x.protocol === 'https:') return x;
+    } catch (e) {}
+    return null;
+  }
+
+  function client(opts) {
+    if (!window.supabase || !cfg.SUPABASE_URL || !cfg.SUPABASE_KEY) return null;
+    return window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_KEY, opts || {});
+  }
+
+  // ---------- theme ----------
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function effectiveTheme() {
+    var t = document.documentElement.getAttribute('data-theme');
+    if (t) return t;
+    return mq && mq.matches ? 'dark' : 'light';
+  }
+  function syncToggles() {
+    var dark = effectiveTheme() === 'dark';
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
+      b.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    });
+  }
+  function bindThemeToggle() {
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('tb-theme', next); } catch (e) {}
+        syncToggles();
+      });
+    });
+    if (mq && mq.addEventListener) mq.addEventListener('change', syncToggles);
+    syncToggles();
+  }
+
+  window.TB = {
+    cfg: cfg, ICONS: ICONS, icon: icon, safeUrl: safeUrl,
+    client: client, bindThemeToggle: bindThemeToggle
+  };
+  document.addEventListener('DOMContentLoaded', bindThemeToggle);
+})();
+</script>
 <script>
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
 
-  var sb = TB.client({ auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  // The login lives only in this tab. Closing the tab signs you out.
+  var tabStore;
+  try { tabStore = window.sessionStorage; tabStore.getItem('tb-probe'); } catch (e) { tabStore = undefined; }
+  try {
+    Object.keys(localStorage).forEach(function (k) { if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k); });
+  } catch (e) {}
+  var sb = TB.client({ auth: { storage: tabStore, persistSession: !!tabStore, autoRefreshToken: true, detectSessionInUrl: false } });
   var views = { boot: $('#v-boot'), login: $('#v-login'), mfa: $('#v-mfa'), app: $('#v-app') };
 
   function show(name) {
