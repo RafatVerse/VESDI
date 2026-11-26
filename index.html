@@ -77,13 +77,8 @@ h2{margin:12px 0 0;font-size:clamp(30px,3.6vw,44px);line-height:1.1;font-weight:
   transition:transform .65s var(--spring)}
 .card:hover .icon,.card:focus-within .icon{transform:scale(1.1) rotate(-7deg)}
 .card h3{margin:24px 0 8px;font-size:22px;line-height:1.2;font-weight:650;letter-spacing:-.02em;overflow-wrap:anywhere}
-.card p{flex:1 1 auto;margin:0 0 26px;font-size:16px;line-height:1.5;color:var(--fg2);overflow-wrap:anywhere}
+.card p{flex:1 1 auto;margin:0 0 26px;font-size:16px;line-height:1.5;color:var(--fg2);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden;text-overflow:ellipsis}
 .card:hover .arrow,.card:focus-within .arrow{transform:translateX(4px)}
-.soon{border-style:dashed;border-width:1.5px;border-color:var(--line2);background:transparent;box-shadow:none}
-.soon:hover{transform:translateY(-4px);box-shadow:none;border-color:var(--edge)}
-.soon .icon{background:var(--glass2);color:var(--accent-text);box-shadow:none;border:1.5px dashed var(--line2)}
-.soon-tag{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:600;color:var(--fg2)}
-.soon-tag i{width:8px;height:8px;border-radius:50%;border:2px solid var(--fg2)}
 .skel{pointer-events:none}
 .skel .icon{background:var(--line);box-shadow:none}
 .skel b{display:block;height:16px;border-radius:8px;background:var(--line);animation:shimmer 1s ease-in-out infinite alternate}
@@ -265,33 +260,16 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line)}
     return wrap;
   }
 
-  function soonCard() {
-    var wrap = el('div', 'reveal');
-    var card = el('article', 'card soon');
-    var ic = el('div', 'icon');
-    ic.appendChild(TB.icon('plus', 28));
-    card.appendChild(ic);
-    card.appendChild(el('h3', null, 'More tools soon'));
-    card.appendChild(el('p', null, 'Each new tool shows up here the moment it is ready.'));
-    var tag = el('div', 'soon-tag');
-    tag.appendChild(el('i'));
-    tag.appendChild(document.createTextNode('In the works'));
-    card.appendChild(tag);
-    wrap.appendChild(card);
-    return wrap;
-  }
-
   function render(list) {
     grid.replaceChildren();
     list.forEach(function (t) { grid.appendChild(toolCard(t)); });
-    grid.appendChild(soonCard());
     count.textContent = list.length === 1 ? '1 tool live · more on the way' : list.length + ' tools live · more on the way';
     note.hidden = list.length > 0;
     if (!list.length) { note.className = 'note'; note.textContent = 'No tools are published yet. Check back soon.'; }
   }
 
   function fail(msg) {
-    grid.replaceChildren(soonCard());
+    grid.replaceChildren();
     count.textContent = 'Tools unavailable';
     note.hidden = false;
     note.className = 'note err';
